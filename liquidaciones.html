@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liquidaciones">
+<title>Liquidaciones — Consultorio Dr. Miguel</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Outfit', 'Helvetica Neue', sans-serif; background: #fafaf9; color: #1a1a1a; min-height: 100vh; padding-bottom: 40px; }
+  button { font-family: inherit; }
+  input { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  .header { background: #1a1a1a; color: #fff; padding: 20px 20px 16px; }
+  .header h1 { font-size: 20px; font-weight: 800; }
+  .header .sub { font-size: 12px; opacity: 0.5; margin-top: 2px; }
+  .month-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .nav-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .month-label { font-size: 18px; font-weight: 700; }
+
+  /* Body */
+  .body { padding: 16px; }
+
+  /* Rate card */
+  .rate-card { background: #fff; border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; border: 1px solid #e7e5e4; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .rate-card .label { color: #78716c; }
+  .rate-value { font-weight: 700; cursor: pointer; border-bottom: 1px dashed #a8a29e; }
+  .rate-input { width: 100px; padding: 6px 10px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 15px; font-weight: 600; text-align: right; }
+  .rate-ok { background: #1a1a1a; color: #fff; border: none; border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-weight: 600; margin-left: 6px; }
+
+  /* Doctor card */
+  .doc-card { background: #fff; border-radius: 14px; margin-bottom: 14px; border: 1px solid #e7e5e4; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .doc-head { padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-left: 4px solid; }
+  .doc-name { font-size: 17px; font-weight: 700; }
+  .doc-schedule { font-size: 12px; color: #a8a29e; margin-top: 2px; }
+  .doc-pay-label { font-size: 11px; color: #a8a29e; }
+  .doc-pay { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+  .doc-badges { padding: 0 18px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .doc-actions { display: flex; border-top: 1px solid #f0f0f0; }
+  .doc-actions button { flex: 1; padding: 12px; background: none; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .doc-actions button:first-child { border-right: 1px solid #f0f0f0; }
+
+  /* Legend */
+  .legend { background: #fff; border-radius: 10px; padding: 14px 16px; border: 1px solid #e7e5e4; }
+  .legend-title { font-size: 12px; font-weight: 700; color: #a8a29e; margin-bottom: 8px; }
+  .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #57534e; }
+  .legend-icon { width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; border: 2px solid; }
+
+  /* Calendar view */
+  .detail-head { background: #1a1a1a; color: #fff; padding: 16px 20px; }
+  .detail-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .btn-dark { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .btn-accent { border: none; color: #fff; padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .detail-name { font-size: 22px; font-weight: 800; }
+  .detail-schedule { font-size: 13px; opacity: 0.5; }
+
+  .instruction { border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 600; margin-bottom: 12px; text-align: center; }
+
+  .calendar { background: #fff; border-radius: 14px; border: 1px solid #e7e5e4; overflow: hidden; margin-bottom: 14px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 12px 10px 14px; }
+  .cal-header { font-size: 11px; font-weight: 600; color: #a8a29e; text-align: center; padding: 4px 0; }
+  .cal-cell { aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; position: relative; user-select: none; transition: all 0.15s; min-width: 0; }
+  .cal-cell.empty { }
+  .cal-cell.other { color: #d4d4d4; }
+  .cal-cell.work { font-weight: 700; cursor: pointer; border: 2px solid; }
+  .cal-cell.editing { border: 2px solid #f59e0b !important; }
+  .cal-cell .icon { font-size: 12px; }
+  .cal-cell .day-num { font-size: 10px; opacity: 0.8; }
+  .cal-cell .hours { font-size: 8px; opacity: 0.6; }
+  .cal-cell .hours-bold { font-size: 8px; font-weight: 800; }
+  .partial-input { width: 32px; font-size: 13px; font-weight: 700; text-align: center; border: none; border-bottom: 2px solid #f59e0b; background: transparent; color: #a16207; outline: none; }
+  .partial-ok { font-size: 9px; background: #f59e0b; color: #fff; border: none; border-radius: 4px; padding: 1px 6px; cursor: pointer; font-weight: 700; }
+
+  .legend-inline { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; justify-content: center; }
+  .legend-pill { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #78716c; background: #fff; padding: 4px 10px; border-radius: 20px; border: 1px solid #e7e5e4; }
+
+  /* Summary */
+  .summary { background: #fff; border-radius: 14px; border: 1px solid #e7e5e4; overflow: hidden; }
+  .summary-head { padding: 14px 18px; border-bottom: 1px solid #f5f5f4; font-size: 12px; font-weight: 700; color: #a8a29e; text-transform: uppercase; letter-spacing: 0.05em; }
+  .summary-body { padding: 4px 18px; }
+  .summary-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f5f5f4; font-size: 14px; }
+  .summary-row .l { color: #78716c; }
+  .summary-row .v { font-weight: 600; }
+  .tolerance-box { margin: 12px 18px; padding: 10px; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 600; }
+  .tolerance-ok { background: #f0fdf4; color: #16a34a; }
+  .tolerance-no { background: #fef2f2; color: #dc2626; }
+  .total-box { margin: 4px 18px 18px; padding: 18px; border-radius: 12px; background: #1a1a1a; color: #fff; text-align: center; }
+  .total-label { font-size: 11px; opacity: 0.5; letter-spacing: 0.1em; }
+  .total-amount { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+  .summary-actions { padding: 0 18px 18px; }
+  .btn-primary { width: 100%; padding: 14px; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  /* Receipt view */
+  .receipt-top { background: #1a1a1a; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .receipt-top span { font-size: 15px; font-weight: 700; }
+  .receipt-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .receipt-header { background: #1a1a1a; color: #fff; padding: 28px 24px 24px; }
+  .receipt-header .kicker { font-size: 12px; opacity: 0.5; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .receipt-header .name { font-size: 26px; font-weight: 800; }
+  .receipt-header .month { font-size: 14px; opacity: 0.6; margin-top: 4px; }
+  .receipt-header .schedule { font-size: 13px; opacity: 0.4; margin-top: 2px; }
+  .receipt-body { padding: 20px 24px; }
+  .receipt-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .receipt-row .l { color: #666; }
+  .receipt-row .v { font-weight: 600; color: #1a1a1a; }
+  .receipt-row.danger .l { color: #dc2626; }
+  .receipt-row.danger .v { color: #dc2626; font-weight: 700; }
+  .receipt-total { margin-top: 16px; padding: 22px 20px; border-radius: 12px; background: #1a1a1a; color: #fff; text-align: center; }
+  .receipt-total .lb { font-size: 11px; opacity: 0.5; letter-spacing: 0.12em; }
+  .receipt-total .a { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; }
+  .receipt-details { margin-top: 20px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
+  .receipt-details .dt-title { font-size: 11px; font-weight: 700; color: #a8a29e; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .dt-row { font-size: 13px; margin-bottom: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .dt-row b { font-weight: 700; }
+  .dt-pill { padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+  .receipt-footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #f0f0f0; font-size: 11px; color: #a8a29e; text-align: center; }
+  .receipt-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .receipt-actions button { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-copy { color: #fff; transition: background 0.2s; }
+  .btn-back { background: #fff; color: #1a1a1a; border: 1px solid #e7e5e4 !important; }
+  .receipt-hint { text-align: center; margin-top: 10px; font-size: 12px; color: #a8a29e; }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ============ CONFIG ============
+const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DAYS_SHORT = ["Do","Lu","Ma","Mi","Ju","Vi","Sá"];
+const TOLERANCE = 0.10;
+
+const STATUS_CONFIG = {
+  ok:      { label: "Trabajó", icon: "✓", bg: "20", border: "50" },
+  partial: { label: "Parcial", icon: "◑", bg: "#fef9c3", border: "#fbbf24", color: "#a16207" },
+  absent:  { label: "Ausente", icon: "✗", bg: "#fef2f2", border: "#fca5a5", color: "#dc2626" },
+  holiday: { label: "Feriado", icon: "★", bg: "#f0f9ff", border: "#93c5fd", color: "#2563eb" },
+};
+
+const DOCTORS = [
+  { id: "victoria", name: "Victoria", color: "#0d9488", colorLight: "#ccfbf1", schedule: { 1: 5, 4: 6 }, daysLabel: "Lun 5hs · Jue 6hs" },
+  { id: "silvina", name: "Silvina", color: "#7c3aed", colorLight: "#ede9fe", schedule: { 2: 5, 3: 5, 4: 5, 5: 5 }, daysLabel: "Mar a Vie · 5hs/día" }
+];
+
+// ============ STATE ============
+const now = new Date();
+const state = {
+  year: now.getFullYear(),
+  month: now.getMonth(),
+  dayData: {},
+  hourRate: 45000,
+  selectedDoc: null,
+  showReceipt: null,
+  editRate: false,
+  editingDay: null,
+  tempHours: "",
+  copied: false,
+};
+
+// ============ STORAGE ============
+const sKey = () => `pay2-${state.year}-${state.month}`;
+const dKey = (docId, day) => `${docId}-${day}`;
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(sKey());
+    if (raw) {
+      const d = JSON.parse(raw);
+      state.dayData = d.dayData || {};
+      if (d.hourRate) state.hourRate = d.hourRate;
+    } else {
+      state.dayData = {};
+    }
+    // Load global hourRate across months
+    const globalRate = localStorage.getItem("pay2-hourRate");
+    if (globalRate) state.hourRate = Number(globalRate);
+  } catch(e) { console.error(e); state.dayData = {}; }
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(sKey(), JSON.stringify({ dayData: state.dayData, hourRate: state.hourRate }));
+    localStorage.setItem("pay2-hourRate", String(state.hourRate));
+  } catch(e) { console.error("Error guardando:", e); }
+}
+
+// ============ HELPERS ============
+const fmt = (n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
+
+function getWorkDays(doc, y, m) {
+  const days = [];
+  const last = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= last; d++) {
+    const dow = new Date(y, m, d).getDay();
+    if (doc.schedule[dow] !== undefined) days.push({ date: d, dow, hours: doc.schedule[dow] });
+  }
+  return days;
+}
+
+function getDayInfo(docId, day) {
+  return state.dayData[dKey(docId, day)] || { status: "ok" };
+}
+
+function setDayStatus(docId, day, status, hours) {
+  const k = dKey(docId, day);
+  state.dayData = { ...state.dayData, [k]: { status, ...(hours !== undefined ? { hours } : {}) } };
+  saveToStorage();
+  render();
+}
+
+function calcDoc(doc) {
+  const workDays = getWorkDays(doc, state.year, state.month);
+  let expectedHours = 0, workedHours = 0, absentHours = 0, absentDays = 0, holidayDays = 0, partialDays = 0;
+  workDays.forEach(wd => {
+    const info = getDayInfo(doc.id, wd.date);
+    if (info.status === "holiday") { holidayDays++; }
+    else {
+      expectedHours += wd.hours;
+      if (info.status === "absent") { absentDays++; absentHours += wd.hours; }
+      else if (info.status === "partial") { partialDays++; const h = Number(info.hours) || 0; workedHours += h; absentHours += (wd.hours - h); }
+      else { workedHours += wd.hours; }
+    }
+  });
+  const missingPct = expectedHours > 0 ? absentHours / expectedHours : 0;
+  const withinTolerance = missingPct <= TOLERANCE;
+  const pay = withinTolerance ? expectedHours * state.hourRate : workedHours * state.hourRate;
+  const discount = withinTolerance ? 0 : absentHours * state.hourRate;
+  const effectiveDays = workDays.length - holidayDays;
+  return { expectedHours, workedHours, absentHours, absentDays, holidayDays, partialDays, missingPct, withinTolerance, pay, discount, effectiveDays, workedDays: effectiveDays - absentDays, totalScheduled: workDays.length };
+}
+
+// ============ ACTIONS ============
+function prevMonth() { state.selectedDoc = null; state.editingDay = null; state.showReceipt = null; if (state.month === 0) { state.month = 11; state.year--; } else state.month--; loadFromStorage(); render(); }
+function nextMonth() { state.selectedDoc = null; state.editingDay = null; state.showReceipt = null; if (state.month === 11) { state.month = 0; state.year++; } else state.month++; loadFromStorage(); render(); }
+
+function handleDayTap(docId, day) {
+  const doc = DOCTORS.find(d => d.id === docId);
+  const workMap = {};
+  getWorkDays(doc, state.year, state.month).forEach(wd => { workMap[wd.date] = wd; });
+  if (!workMap[day]) return;
+  const current = getDayInfo(docId, day);
+  const cycle = ["ok", "partial", "absent", "holiday"];
+  const idx = cycle.indexOf(current.status);
+  const next = cycle[(idx + 1) % cycle.length];
+  if (next === "partial") {
+    state.editingDay = day;
+    state.tempHours = String(workMap[day].hours);
+    render();
+    setTimeout(() => {
+      const inp = document.querySelector(".partial-input");
+      if (inp) inp.focus();
+    }, 100);
+  } else {
+    state.editingDay = null;
+    setDayStatus(docId, day, next);
+  }
+}
+
+function confirmPartial(docId, day) {
+  const doc = DOCTORS.find(d => d.id === docId);
+  const workMap = {};
+  getWorkDays(doc, state.year, state.month).forEach(wd => { workMap[wd.date] = wd; });
+  const h = Math.min(Number(state.tempHours) || 0, workMap[day].hours);
+  state.editingDay = null;
+  setDayStatus(docId, day, "partial", h);
+}
+
+function copyReceipt(docId) {
+  const doc = DOCTORS.find(d => d.id === docId);
+  const s = calcDoc(doc);
+  const workDays = getWorkDays(doc, state.year, state.month);
+  const absentList = workDays.filter(wd => getDayInfo(doc.id, wd.date).status === "absent");
+  const holidayList = workDays.filter(wd => getDayInfo(doc.id, wd.date).status === "holiday");
+  const partialList = workDays.filter(wd => getDayInfo(doc.id, wd.date).status === "partial");
+
+  let text = `📋 *LIQUIDACIÓN MENSUAL*\n`;
+  text += `*${doc.name}* — ${MONTHS[state.month]} ${state.year}\n`;
+  text += `Horario: ${doc.daysLabel}\n`;
+  text += `─────────────────\n`;
+  text += `📅 Días programados: ${s.totalScheduled}\n`;
+  if (s.holidayDays > 0) text += `🌟 Feriados: ${s.holidayDays}\n`;
+  text += `📅 Días laborables: ${s.effectiveDays}\n`;
+  text += `⏰ Horas esperadas: ${s.expectedHours} hs\n`;
+  text += `✅ Horas trabajadas: ${s.workedHours} hs\n`;
+  if (s.absentHours > 0) text += `⚠️ Horas faltantes: ${s.absentHours} hs (${(s.missingPct*100).toFixed(1)}%)\n`;
+  text += `💰 Valor hora: ${fmt(state.hourRate)}\n`;
+  text += `─────────────────\n`;
+  if (s.withinTolerance) {
+    text += `✅ Dentro del 10% de tolerancia\n`;
+    text += `Se paga jornada completa\n`;
+  } else {
+    text += `⚠️ Supera el 10% de tolerancia\n`;
+    text += `Descuento: ${fmt(s.discount)}\n`;
+  }
+  text += `\n💵 *TOTAL A PAGAR: ${fmt(s.pay)}*\n`;
+  if (holidayList.length > 0) text += `\n🌟 Feriados: ${holidayList.map(d => d.date + '/' + (state.month+1)).join(', ')}`;
+  if (absentList.length > 0) text += `\n❌ Ausencias: ${absentList.map(d => d.date + '/' + (state.month+1) + ' (' + d.hours + 'hs)').join(', ')}`;
+  if (partialList.length > 0) text += `\n◑ Parciales: ${partialList.map(d => { const inf = getDayInfo(doc.id, d.date); return d.date + '/' + (state.month+1) + ' (' + inf.hours + 'hs de ' + d.hours + 'hs)'; }).join(', ')}`;
+  text += `\n\n_Generado el ${new Date().toLocaleDateString("es-AR")}_`;
+  text += `\n_Consultorio Dr. Miguel_`;
+
+  const doCopy = () => {
+    state.copied = true;
+    render();
+    setTimeout(() => { state.copied = false; render(); }, 2500);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(doCopy).catch(() => {
+      fallbackCopy(text); doCopy();
+    });
+  } else {
+    fallbackCopy(text); doCopy();
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+function saveRate() {
+  const inp = document.getElementById("rate-input");
+  if (inp) state.hourRate = Number(inp.value) || 0;
+  state.editRate = false;
+  saveToStorage();
+  render();
+}
+
+// ============ HELPERS FOR HTML ============
+function escape(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function hexA(hex, alpha) {
+  // Convert #rrggbb + alpha% to rgba
+  if (hex.startsWith('#')) hex = hex.slice(1);
+  const r = parseInt(hex.slice(0,2),16), g = parseInt(hex.slice(2,4),16), b = parseInt(hex.slice(4,6),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function getCellStyle(docColor, status, isEditing) {
+  if (isEditing) {
+    return `background:${hexA(docColor, 0.12)};border:2px solid #f59e0b;color:${docColor};`;
+  }
+  if (status === "ok") {
+    return `background:${hexA(docColor, 0.12)};border:2px solid ${hexA(docColor, 0.31)};color:${docColor};`;
+  }
+  if (status === "partial") {
+    return `background:#fef9c3;border:2px solid #fbbf24;color:#a16207;`;
+  }
+  if (status === "absent") {
+    return `background:#fef2f2;border:2px solid #fca5a5;color:#dc2626;`;
+  }
+  if (status === "holiday") {
+    return `background:#f0f9ff;border:2px solid #93c5fd;color:#2563eb;`;
+  }
+  return "";
+}
+
+// ============ VIEWS ============
+function renderOverview() {
+  let html = `
+    <div class="header">
+      <h1>Liquidaciones</h1>
+      <div class="sub">Control mensual · Valor hora: ${fmt(state.hourRate)}</div>
+      <div class="month-nav">
+        <button class="nav-btn" onclick="prevMonth()">‹</button>
+        <span class="month-label">${MONTHS[state.month]} ${state.year}</span>
+        <button class="nav-btn" onclick="nextMonth()">›</button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="rate-card">
+        <span class="label">Valor hora</span>
+        ${state.editRate
+          ? `<div style="display:flex;align-items:center;">
+              <input id="rate-input" class="rate-input" type="number" value="${state.hourRate}">
+              <button class="rate-ok" onclick="saveRate()">OK</button>
+            </div>`
+          : `<span class="rate-value" onclick="state.editRate=true;render();setTimeout(()=>document.getElementById('rate-input').focus(),50)">${fmt(state.hourRate)}</span>`
+        }
+      </div>
+  `;
+
+  DOCTORS.forEach(doc => {
+    const s = calcDoc(doc);
+    html += `
+      <div class="doc-card">
+        <div class="doc-head" style="border-left-color:${doc.color}" onclick="state.selectedDoc='${doc.id}';render()">
+          <div>
+            <div class="doc-name">${doc.name}</div>
+            <div class="doc-schedule">${doc.daysLabel}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="doc-pay-label">A PAGAR</div>
+            <div class="doc-pay">${fmt(s.pay)}</div>
+          </div>
+        </div>
+        <div class="doc-badges">
+          <span class="badge" style="background:${doc.colorLight};color:${doc.color}">${s.workedHours}/${s.expectedHours} hs</span>
+          ${s.holidayDays > 0 ? `<span class="badge" style="background:#f0f9ff;color:#2563eb">${s.holidayDays} feriado${s.holidayDays>1?'s':''}</span>` : ''}
+          ${s.absentDays > 0 ? `<span class="badge" style="background:#fef2f2;color:#dc2626">${s.absentDays} ausencia${s.absentDays>1?'s':''}</span>` : ''}
+          <span class="badge" style="background:${s.withinTolerance?'#f0fdf4':'#fef2f2'};color:${s.withinTolerance?'#16a34a':'#dc2626'}">${s.withinTolerance?'✓ OK':'✗ >10%'}</span>
+        </div>
+        <div class="doc-actions">
+          <button style="color:${doc.color}" onclick="state.selectedDoc='${doc.id}';render()">Calendario</button>
+          <button style="color:#1a1a1a" onclick="state.showReceipt='${doc.id}';render()">Ver comprobante</button>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+      <div class="legend">
+        <div class="legend-title">REFERENCIAS</div>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="legend-icon" style="background:${hexA('#888888',0.12)};border-color:${hexA('#888888',0.31)};color:#888">✓</span>Trabajó</div>
+          <div class="legend-item"><span class="legend-icon" style="background:#fef9c3;border-color:#fbbf24;color:#a16207">◑</span>Parcial</div>
+          <div class="legend-item"><span class="legend-icon" style="background:#fef2f2;border-color:#fca5a5;color:#dc2626">✗</span>Ausente</div>
+          <div class="legend-item"><span class="legend-icon" style="background:#f0f9ff;border-color:#93c5fd;color:#2563eb">★</span>Feriado</div>
+        </div>
+      </div>
+    </div>
+  `;
+  return html;
+}
+
+function renderDetail() {
+  const doctor = DOCTORS.find(d => d.id === state.selectedDoc);
+  const summary = calcDoc(doctor);
+  const workDays = getWorkDays(doctor, state.year, state.month);
+  const workMap = {};
+  workDays.forEach(wd => { workMap[wd.date] = wd; });
+
+  const firstDow = new Date(state.year, state.month, 1).getDay();
+  const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+  let calHtml = DAYS_SHORT.map(d => `<div class="cal-header">${d}</div>`).join('');
+
+  cells.forEach((day, i) => {
+    if (!day) { calHtml += `<div class="cal-cell empty"></div>`; return; }
+    const isWork = !!workMap[day];
+    const info = getDayInfo(doctor.id, day);
+    const isEditing = state.editingDay === day;
+
+    if (!isWork) {
+      calHtml += `<div class="cal-cell other">${day}</div>`;
+      return;
+    }
+
+    const cfg = STATUS_CONFIG[info.status];
+    const style = getCellStyle(doctor.color, info.status, isEditing);
+
+    if (isEditing) {
+      calHtml += `
+        <div class="cal-cell work editing" style="${style}" onclick="event.stopPropagation()">
+          <span style="font-size:10px">${day}</span>
+          <input class="partial-input" type="number" min="0" max="${workMap[day].hours}" step="0.5" value="${state.tempHours}"
+            oninput="state.tempHours=this.value"
+            onkeydown="if(event.key==='Enter')confirmPartial('${doctor.id}',${day})">
+          <button class="partial-ok" onclick="confirmPartial('${doctor.id}',${day})">OK</button>
+        </div>
+      `;
+    } else {
+      let content = `<span class="icon">${cfg.icon}</span><span class="day-num">${day}</span>`;
+      if (info.status === "ok") content += `<span class="hours">${workMap[day].hours}hs</span>`;
+      if (info.status === "partial") content += `<span class="hours-bold">${info.hours}hs</span>`;
+      calHtml += `<div class="cal-cell work" style="${style}" onclick="handleDayTap('${doctor.id}',${day})">${content}</div>`;
+    }
+  });
+
+  return `
+    <div class="detail-head">
+      <div class="detail-top">
+        <button class="btn-dark" onclick="state.selectedDoc=null;state.editingDay=null;render()">← Volver</button>
+        <button class="btn-accent" style="background:${doctor.color}" onclick="state.editingDay=null;state.showReceipt='${doctor.id}';state.selectedDoc=null;render()">Ver comprobante</button>
+      </div>
+      <div class="detail-name">${doctor.name}</div>
+      <div class="detail-schedule">${doctor.daysLabel}</div>
+      <div class="month-nav">
+        <button class="nav-btn" onclick="prevMonth()">‹</button>
+        <span class="month-label">${MONTHS[state.month]} ${state.year}</span>
+        <button class="nav-btn" onclick="nextMonth()">›</button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="instruction" style="background:${doctor.colorLight};color:${doctor.color}">
+        Tocá un día para cambiar: Trabajó → Parcial → Ausente → Feriado
+      </div>
+      <div class="calendar">
+        <div class="cal-grid">${calHtml}</div>
+      </div>
+      <div class="legend-inline">
+        <div class="legend-pill"><span style="color:${doctor.color};font-weight:700">✓</span> Trabajó</div>
+        <div class="legend-pill"><span style="color:#a16207;font-weight:700">◑</span> Parcial</div>
+        <div class="legend-pill"><span style="color:#dc2626;font-weight:700">✗</span> Ausente</div>
+        <div class="legend-pill"><span style="color:#2563eb;font-weight:700">★</span> Feriado</div>
+      </div>
+      <div class="summary">
+        <div class="summary-head">RESUMEN DEL MES</div>
+        <div class="summary-body">
+          <div class="summary-row"><span class="l">Días laborables</span><span class="v">${summary.effectiveDays} (${summary.holidayDays} feriados)</span></div>
+          <div class="summary-row"><span class="l">Horas esperadas</span><span class="v">${summary.expectedHours} hs</span></div>
+          <div class="summary-row"><span class="l">Horas trabajadas</span><span class="v">${summary.workedHours} hs</span></div>
+          <div class="summary-row"><span class="l">Horas faltantes</span><span class="v">${summary.absentHours} hs (${(summary.missingPct*100).toFixed(1)}%)</span></div>
+        </div>
+        <div class="tolerance-box ${summary.withinTolerance ? 'tolerance-ok' : 'tolerance-no'}">
+          ${summary.withinTolerance ? '✓ Dentro del 10% — Jornada completa' : `✗ Supera el 10% — Se descuentan ${summary.absentHours} hs`}
+        </div>
+        <div class="total-box">
+          <div class="total-label">TOTAL A PAGAR</div>
+          <div class="total-amount">${fmt(summary.pay)}</div>
+        </div>
+        <div class="summary-actions">
+          <button class="btn-primary" style="background:${doctor.color}" onclick="state.editingDay=null;state.showReceipt='${doctor.id}';state.selectedDoc=null;render()">
+            Ver comprobante para entregar
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderReceipt() {
+  const doc = DOCTORS.find(d => d.id === state.showReceipt);
+  const s = calcDoc(doc);
+  const workDays = getWorkDays(doc, state.year, state.month);
+  const absentList = workDays.filter(wd => getDayInfo(doc.id, wd.date).status === "absent");
+  const holidayList = workDays.filter(wd => getDayInfo(doc.id, wd.date).status === "holiday");
+  const partialList = workDays.filter(wd => getDayInfo(doc.id, wd.date).status === "partial");
+
+  let details = "";
+  if (absentList.length || holidayList.length || partialList.length) {
+    details = `<div class="receipt-details"><div class="dt-title">Detalle</div>`;
+    if (holidayList.length) {
+      details += `<div class="dt-row" style="color:#2563eb"><b>★ Feriados:</b>`;
+      holidayList.forEach(d => details += `<span class="dt-pill" style="background:#f0f9ff">${d.date}/${state.month+1}</span>`);
+      details += `</div>`;
+    }
+    if (absentList.length) {
+      details += `<div class="dt-row" style="color:#dc2626"><b>✗ Ausencias:</b>`;
+      absentList.forEach(d => details += `<span class="dt-pill" style="background:#fef2f2">${d.date}/${state.month+1} (${d.hours}hs)</span>`);
+      details += `</div>`;
+    }
+    if (partialList.length) {
+      details += `<div class="dt-row" style="color:#a16207"><b>◑ Parciales:</b>`;
+      partialList.forEach(d => { const inf = getDayInfo(doc.id, d.date); details += `<span class="dt-pill" style="background:#fef9c3">${d.date}/${state.month+1} (${inf.hours}hs de ${d.hours}hs)</span>`; });
+      details += `</div>`;
+    }
+    details += `</div>`;
+  }
+
+  const copyBtnBg = state.copied ? "#16a34a" : doc.color;
+
+  return `
+    <div class="receipt-top">
+      <button class="btn-dark" onclick="state.showReceipt=null;state.copied=false;render()">← Volver</button>
+      <span>Comprobante</span>
+      <button class="btn-accent" style="background:${copyBtnBg}" onclick="copyReceipt('${doc.id}')">${state.copied ? '✓ Copiado!' : 'Copiar'}</button>
+    </div>
+    <div class="body" style="background:#f5f5f4">
+      <div class="receipt-card">
+        <div class="receipt-header">
+          <div class="kicker">LIQUIDACIÓN MENSUAL</div>
+          <div class="name">${doc.name}</div>
+          <div class="month">${MONTHS[state.month]} ${state.year}</div>
+          <div class="schedule">${doc.daysLabel}</div>
+        </div>
+        <div class="receipt-body">
+          <div class="receipt-row"><span class="l">Días programados</span><span class="v">${s.totalScheduled}</span></div>
+          <div class="receipt-row"><span class="l">Feriados</span><span class="v">${s.holidayDays}</span></div>
+          <div class="receipt-row"><span class="l">Días laborables</span><span class="v">${s.effectiveDays}</span></div>
+          <div class="receipt-row"><span class="l">Horas esperadas</span><span class="v">${s.expectedHours} hs</span></div>
+          <div class="receipt-row"><span class="l">Horas trabajadas</span><span class="v" style="font-weight:700">${s.workedHours} hs</span></div>
+          <div class="receipt-row"><span class="l">Horas faltantes</span><span class="v">${s.absentHours} hs (${(s.missingPct*100).toFixed(1)}%)</span></div>
+          <div class="receipt-row"><span class="l">Valor hora</span><span class="v">${fmt(state.hourRate)}</span></div>
+          ${s.discount > 0 ? `<div class="receipt-row danger"><span class="l">Descuento</span><span class="v">-${fmt(s.discount)}</span></div>` : ''}
+          <div class="tolerance-box ${s.withinTolerance ? 'tolerance-ok' : 'tolerance-no'}" style="margin:16px 0 0">
+            ${s.withinTolerance ? '✓ Dentro del 10% de tolerancia — Se paga jornada completa' : `✗ Supera el 10% de tolerancia — Se descuentan ${s.absentHours} hs`}
+          </div>
+          <div class="receipt-total">
+            <div class="lb">TOTAL A PAGAR</div>
+            <div class="a">${fmt(s.pay)}</div>
+          </div>
+          ${details}
+          <div class="receipt-footer">Generado el ${new Date().toLocaleDateString("es-AR")} — Consultorio Dr. Miguel</div>
+        </div>
+      </div>
+      <div class="receipt-actions">
+        <button class="btn-copy" style="background:${copyBtnBg}" onclick="copyReceipt('${doc.id}')">${state.copied ? '✓ Copiado al portapapeles!' : '📋 Copiar para WhatsApp'}</button>
+        <button class="btn-back" onclick="state.showReceipt=null;state.copied=false;render()">Volver</button>
+      </div>
+      <div class="receipt-hint">También podés hacer captura de pantalla del comprobante</div>
+    </div>
+  `;
+}
+
+// ============ MAIN RENDER ============
+function render() {
+  const app = document.getElementById("app");
+  if (state.showReceipt) app.innerHTML = renderReceipt();
+  else if (state.selectedDoc) app.innerHTML = renderDetail();
+  else app.innerHTML = renderOverview();
+}
+
+// ============ INIT ============
+loadFromStorage();
+render();
+</script>
+</body>
+</html>
